@@ -13,10 +13,12 @@
 - Best Practices
 - Caveats
 
+installation de docker compose v2
 
-## Single node Kafka
 
-###Using Docker client
+## Single node Kafka/zookeeper
+
+### Using Docker client
 
 1. Install docker
 
@@ -111,9 +113,13 @@ The `default` is the name of the docker machine on your host.
 		42
 		Processed a total of 42 messages
 
+	iv. nettoyage des container:
+
+		docker rm -f kafka zookeeper
+		docker container prune
 
 
-###Using docker compose
+## Using docker compose
 
 0. Install compose
 1. Clone the repo
@@ -121,10 +127,9 @@ The `default` is the name of the docker machine on your host.
 		git clone https://github.com/confluentinc/cp-docker-images
 		cd cp-docker-images/examples/kafka-single-node
 		
-2. Start the services
+2. Start et run les services
 
-		docker-compose start
-		docker-compose run
+		docker compose up -d
 		
 	Make sure the services are up and running
 	
@@ -139,7 +144,7 @@ The `default` is the name of the docker machine on your host.
 		
 	Check the zookeeper logs to verify that Zookeeper is healthy
 	
-		docker-compose log zookeeper | grep -i binding
+		docker compose logs zookeeper | grep -i binding
 		
 	You should see message like the following 
 		
@@ -148,16 +153,60 @@ The `default` is the name of the docker machine on your host.
 			
 	Check the kafka logs to verify that broker is healthy
 	
-		docker-compose log kafka | grep -i started
+		docker compose logs kafka | grep -i started
 		
 	You should see message like the following 
 		
 		kafka_1      | [2016-07-25 03:26:06,007] INFO [Kafka Server 1], started (kafka.server.KafkaServer)
 		
+3. Test that the broker is working fine
+
+	i. Create a topic
+
+		docker run --net=host --rm confluentinc/cp-kafka kafka-topics --create --topic foo --partitions 1 --replication-factor 1 --bootstrap-server localhost:9092
+
+
+	i. Create a topic
 		
-3. Follow section 3 in "Using Docker client" to test the broker.
+		docker run --net=host --rm confluentinc/cp-kafka kafka-topics --create --topic foo --partitions 1 --replication-factor 1 --if-not-exists --bootstrap-server localhost:9092
 		
-## 3 node Kafka cluster
+	You should see 
+		
+		Created topic "foo".	
+	
+	ii. Verify that the topic is created successfully
+	
+		docker run --net=host --rm confluentinc/cp-kafka kafka-topics --describe --topic foo --bootstrap-server localhost:9092
+		
+	You should see
+	
+		Topic:foo	PartitionCount:1	ReplicationFactor:1	Configs:
+			Topic: foo	Partition: 0	Leader: 1001	Replicas: 1001	Isr: 1001
+		
+	iii. Generate data
+	
+		docker run --net=host --rm confluentinc/cp-kafka bash -c "seq 42 | kafka-console-producer --bootstrap-server localhost:9092 --topic foo && echo 'Produced 42 messages.'"
+		
+	You should see 
+	
+		Produced 42 messages.
+	
+	iv. Read back the message using the Console consumer
+	
+		docker run --net=host --rm confluentinc/cp-kafka kafka-console-consumer --bootstrap-server localhost:9092 --topic foo  --from-beginning --max-messages 42
+		
+	You should see 
+	
+		1
+		....
+		42
+		Processed a total of 42 messages
+
+	iv. nettoyage des containers:
+
+		docker compose down -v
+
+## 3 node Kafka cluster/zookeeper
 
 ###Using Docker client
 1. Run a 3-node Zookeeper ensemble
@@ -245,9 +294,9 @@ The `default` is the name of the docker machine on your host.
 
 	Check the logs to see the broker has booted up successfully
 
-		docker logs kafka-1
-		docker logs kafka-2
-		docker logs kafka-3
+		docker logs kafka-1 | grep started
+		docker logs kafka-2 | grep started
+		docker logs kafka-3 | grep started
 		
 	You should see start see bootup messages. For example, `docker logs kafka-3 | grep started` shows the following
 	
@@ -262,7 +311,19 @@ The `default` is the name of the docker machine on your host.
 		[2016-07-24 07:29:20,286] INFO [Controller-1001-to-broker-1003-send-thread], Starting  (kafka.controller.RequestSendThread)
 		[2016-07-24 07:29:20,286] INFO [Controller-1001-to-broker-1003-send-thread], Starting  (kafka.controller.RequestSendThread)
 		[2016-07-24 07:29:20,287] INFO [Controller-1001-to-broker-1003-send-thread], Controller 1001 connected to localhost:49092 (id: 1003 rack: null) for sending state change requests (kafka.controller.RequestSendThread)	
-				
+
+	chercher le kafka controller:
+
+		docker logs kafka-1 | grep controller
+		docker logs kafka-2 | grep controller
+		docker logs kafka-3 | grep controller
+
+	ou avec 
+
+		docker exec -it c51d7da6c8ad zookeeper-shell localhost:22181 
+		puis:
+		get /controller
+
 3. Test that the broker is working fine
 
 	i. Create a topic
@@ -308,7 +369,11 @@ The `default` is the name of the docker machine on your host.
 		41
 		Processed a total of 42 messages
 
-###Using docker compose
+	iv. nettoyage des containers:
+
+		docker rm -f kafka-1 kafka-2 kafka-3 zk-1 zk-2 zk-3
+
+### Using docker compose
 
 0. Install compose
 1. Clone the repo
@@ -395,4 +460,10 @@ How to get some data ?
 
 Example of JMXTrans + Influx + Grafana
 	
-## Changing logging level
+## nettoyage des containers:
+
+		docker container prune 
+		or
+		docker system prune -a --volumes
+
+

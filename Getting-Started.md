@@ -297,14 +297,14 @@ The `default` is the name of the docker machine on your host.
 
 	You should see
 
-			Name                       Command            State   Ports
-	----------------------------------------------------------------------
-	kafkacluster_kafka-1_1       /etc/confluent/docker/run   Up
-	kafkacluster_kafka-2_1       /etc/confluent/docker/run   Up
-	kafkacluster_kafka-3_1       /etc/confluent/docker/run   Up
-	kafkacluster_zookeeper-1_1   /etc/confluent/docker/run   Up
-	kafkacluster_zookeeper-2_1   /etc/confluent/docker/run   Up
-	kafkacluster_zookeeper-3_1   /etc/confluent/docker/run   Up
+				Name                       Command            State   Ports
+		----------------------------------------------------------------------
+		kafkacluster_kafka-1_1        /etc/confluent/docker/run   Up
+		kafkacluster_kafka-2_1        /etc/confluent/docker/run   Up
+		kafkacluster_kafka-3_1        /etc/confluent/docker/run   Up
+		kafkacluster_zookeeper-1_1    /etc/confluent/docker/run   Up
+		kafkacluster_zookeeper-2_1    /etc/confluent/docker/run   Up
+		kafkacluster_zookeeper-3_1    /etc/confluent/docker/run   Up
 	
 	Check the zookeeper logs to verify that Zookeeper is healthy. For example, for service zookeeper-1
 

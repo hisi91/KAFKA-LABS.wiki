@@ -1,4 +1,4 @@
-# Lab 01 : Kafka ZOOKEEPER avec Docker - 30min
+# Lab 01 : Kafka ZOOKEEPER avec Docker - 45min
 
 ## Single node with Zookeeper
 

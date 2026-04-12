@@ -236,8 +236,8 @@
 	You should see start see bootup messages. For example, `docker compose logs kafka-3 | grep started` shows the following
 	
 		
-			kafka-3  | [2026-04-11 11:46:53,502] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)
-			kafka-3  | [2026-04-11 11:46:53,502] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)
+		kafka-3  | [2026-04-11 11:46:53,502] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)
+		kafka-3  | [2026-04-11 11:46:53,502] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)
 
 	You should see the messages like the following on the broker acting as controller.
 

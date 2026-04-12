@@ -25,7 +25,7 @@ git clone https://github.com/hisi91/KAFKA-LABS.git
 #### 2. Démarrer le cluster Kafka
 
 ```bash
-cd KAFKA-LABS/cp-all-in-one-metrics/
+cd KAFKA-LABS/kafka-cluster-metrics/
 docker compose up -d
 ```
 
@@ -82,7 +82,7 @@ Menu gauche → Dashboards → Nouveau → Import
 Coller le contenu JSON pour le dashboard:
 
 ```bash
-https://github.com/hisi91/KAFKA-LABS/blob/main/cp-all-in-one-metrics/vol/config/Confluent_Platform_8_2.json
+https://github.com/hisi91/KAFKA-LABS/blob/main/kafka-cluster-metrics/vol/config/Confluent_Platform_8_2.json
 ```
 
 ### ✅ Validation

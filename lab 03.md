@@ -67,7 +67,7 @@ docker run --net=host --rm --name producer kafka-producer
 
 #### 7. Configurer la compression
 
-Configurez le type de compression (`snappy`, `gzip`, ou `lz4`).
+Configurez le type de compression (`gzip`).
 
 ```bash
 vi src/main/resources/producer.properties

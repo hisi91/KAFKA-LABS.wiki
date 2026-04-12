@@ -209,7 +209,7 @@
 	
 	Check the zookeeper logs to verify that Zookeeper is healthy. For example, for service zookeeper-1
 
- 		docker-compose log zookeeper-1
+ 		docker compose log zookeeper-1
 
 	You should see messages like the following
 
@@ -229,9 +229,9 @@
 
 	Check the logs to see the broker has booted up successfully
 
-		docker-compose logs kafka-1
-		docker-compose logs kafka-2
-		docker-compose logs kafka-3
+		docker compose logs kafka-1
+		docker compose logs kafka-2
+		docker compose logs kafka-3
 
 	You should see start see bootup messages. For example, `docker compose logs kafka-3 | grep started` shows the following
 	

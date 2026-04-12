@@ -26,7 +26,7 @@ git clone https://github.com/hisi91/KAFKA-LABS.git
 
 ```bash
 cd KAFKA-LABS/kafk-cluster-all-in-one
-docker-compose up -d broker control-center
+docker compose up -d broker control-center
 ```
 
 #### 3. Aller dans le module producteur
@@ -88,24 +88,24 @@ docker run --net=host --rm --name producer kafka-producer
 **Vérifier les conteneurs**
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 **Voir les logs**
 
 ```bash
-docker-compose logs broker
+docker compose logs broker
 ```
 
 **Redémarrer**
 
 ```bash
-docker-compose down -v
-docker-compose up -d broker control-center
+docker compose down -v
+docker compose up -d broker control-center
 ```
 
 #### 8. Arrêter le cluster
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```

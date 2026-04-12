@@ -3,16 +3,13 @@
 ## Single node with KRAFT
 
 ### 🎯 Objectifs
-- Configurer le consommateur Kafka
-- Traiter les données entrantes
+- Configurer le monitoring Kafka
+- Lire les metrics JMX
 - Ajuster les paramètres de performance
-- lancer un groupe de consommation
-- Implémenter le commit manuel
+- Decouvrir le monitoring sur Prometheus et GRAFANA
 
 ### 📋 Prérequis
-- Producer du Lab 03 fonctionnel
-- docker compose fonctionne
-- Compréhension des consumer groups
+- Docker compose fonctionne
 
 
 ### 🛠️ Instructions
@@ -28,116 +25,91 @@ git clone https://github.com/hisi91/KAFKA-LABS.git
 #### 2. Démarrer le cluster Kafka
 
 ```bash
-cd KAFKA-LABS/kafk-cluster-all-in-one
-docker-compose up -d broker control-center
+cd KAFKA-LABS/cp-all-in-one-metrics/
+docker compose up -d
 ```
 
-#### 3. Aller dans le module producteur
+#### 3. verifier l'accès a Prometheus
+
+Sur le navigateur, vérifier l'accès à l'adresse suivante:
 
 ```bash
-cd ../consumer
+http://@ip-vm:9090/
 ```
 
-#### 4. Vérifier le code
+#### 4. verifier l'accès aux JMX EXPORTER
 
-Vérifier le code pour `ConsumerConfig` et `KafkaConsumer`.
-
-#### 5. Construire et exécuter le consommateur
-
-Construire et exécuter le producteur selon vos préférences (IDE ou ligne de commande):
+Sur le navigateur, vérifier l'accès à l'adresse suivante:
 
 ```bash
-vi src/main/resources/consumer.properties
-
-docker build -t kafka-consumer .
-
-# -d pour le lancer en arrière plan
-docker run --net=host --rm -d --name consumer-1 kafka-consumer
+http://@ip-vm:7071/
 ```
 
-#### 6. Alimenter le topic
+#### 5. verifier l'accès a GRAFANA
 
-Relancez le producer du Lab 03.
-
-#### 7. Tester les configurations
-
-Testez avec `fetch.min.bytes (5000000)` et `fetch.max.wait.ms (5000)`.
+Sur le navigateur, vérifier l'accès à l'adresse suivante:
 
 ```bash
-vi src/main/resources/consumer.properties
+http://@ip-vm:3000/
+```
+Login par défaut : admin / admin
 
-docker build -t kafka-consumer .
+Changer le mot de passe à "kafkalab" 
+
+
+#### 6. Configurer Grafana:
+
+Sur la page de Grafana aller sur:
+
+Menu gauche → Connections → Data sources → Add new data source → Cherche Prometheus dans la liste et clique dessus.
+
+Configurer l'URL:
+
+Grafana et Prometheus sont dans le même Docker Compose, utilise le nom du service. Si tu accèdes depuis l'hôte :
+
+```bash
+http://prometheus:9090
 ```
 
-#### 8. Modifier le topic :
+Cliquer sur "Save & test"
 
-Modifier le topic (3 partitions au lieu de 1):
+#### 7. Import DASHBOARD:
 
-```bash
-docker run --net=host --rm confluentinc/cp-kafka:7.6.1 \
-  kafka-topics --alter --topic vehicle-count \
-  --partitions 3 \
-  --bootstrap-server localhost:9092
-```
+Sur la page de Grafana aller sur:
 
-#### 9. Lancer 3 consumateurs
+Menu gauche → Dashboards → Nouveau → Import
+
+Coller le contenu JSON pour le dashboard:
 
 ```bash
-docker run --net=host --rm -d --name consumer-2 kafka-consumer
-docker run --net=host --rm -d --name consumer-3 kafka-consumer
+https://github.com/hisi91/KAFKA-LABS/blob/main/cp-all-in-one-metrics/vol/config/Confluent_Platform_8_2.json
 ```
 
 ### ✅ Validation
-- [ ] Consumer reçoit et traite les messages
-- [ ] Configurations de performance testées
-- [ ] groupe de consumation implémenté
-- [ ] Robustesse testée
-- [ ] Métriques visibles dans Control Center
+- [ ] Vérifier que les accès marchent bien
+- [ ] Métriques visibles dans prometheus
+- [ ] Métriques visibles dans GRAFANA
+- [ ] Métriques visibles dans JMX EXPORTER
 
 ### 🔧 En cas de problème
-
-**Vérifier les consumer groups**
-
-```bash
-docker run --net=host --rm confluentinc/cp-kafka:7.6.1 \
-  kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --list
-```
-
-**Voir les détails du groupe**
-
-```bash
-docker run --net=host --rm confluentinc/cp-kafka:7.6.1 \
-  kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --group [group-name] --describe
-```
-
-**Reset des offsets**
-
-```bash
-docker run --net=host --rm confluentinc/cp-kafka:7.6.1 \
-  kafka-consumer-groups --bootstrap-server localhost:9092 \
-  --group [group-name] --reset-offsets --to-earliest \
-  --topic [topic-name] --execute
-```
 
 **Vérifier les conteneurs**
 
 ```bash
-docker-compose ps
+docker compose ps
 ```
 
 **Voir les logs**
 
 ```bash
-docker-compose logs broker
+docker compose logs broker
 ```
 
 **Redémarrer**
 
 ```bash
 docker-compose down -v
-docker-compose up -d broker control-center
+docker-compose up -d
 ```
 
 #### 8. Arrêter le cluster

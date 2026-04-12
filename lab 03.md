@@ -2,56 +2,80 @@
 
 ## Single node with KRAFT
 
-0. Install compose v2
-
-		wget 
-		cd KAFKA-LABS/kafka-single-node-kraft
-
 ### 🎯 Objectifs
 - Simuler des producteurs Kafka intégrés dans des appareils IoT
 - Configurer le producteur pour publier les données des capteurs
 - Configurer le batching et la compression
 
 ### 📋 Prérequis
-- Java et Maven installés
+- Docker compose installé
 - Cluster Kafka fonctionnel (Lab 02)
 - Notions de programmation Java
 
 ### 🛠️ Instructions
 
-#### 1. Cloner le projet
+#### 1. Clone le projet:
+
+clone le repo si c'est pas encore fait:
 
 ```bash
-git clone 
+git clone https://github.com/hisi91/KAFKA-LABS.git
 ```
 
-#### 2. Aller dans le module producteur
+#### 2. Démarrer le cluster Kafka
 
 ```bash
-cd labs_kafka/producer
-```
-
-#### 3. Compléter le code
-
-Completez le code pour `ProducerConfig`, `ProducerRecord`, et `KafkaProducer`.
-
-#### 4. Démarrer le cluster Kafka
-
-```bash
+cd KAFKA-LABS/kafk-cluster-all-in-one
 docker-compose up -d broker control-center
 ```
 
+#### 3. Aller dans le module producteur
+
+```bash
+cd ../producer
+```
+
+#### 4. Vérifier le code
+
+Completez le code pour `ProducerConfig`, `ProducerRecord`, et `KafkaProducer`.
+
+
 #### 5. Construire et exécuter le producteur
 
-Construire et exécuter le producteur selon vos préférences (IDE ou ligne de commande).
+Construire et exécuter le producteur selon vos préférences (IDE ou ligne de commande):
+
+```bash
+vi src/main/resources/producer.properties
+
+docker build -t kafka-producer .
+
+docker run --net=host --rm --name producer kafka-producer
+```
 
 #### 6. Tester les configurations de performance
 
 Exécutez le producteur avec différentes configurations pour `linger.ms` et `batch.size`.
 
+```bash
+vi src/main/resources/producer.properties
+
+docker build -t kafka-producer .
+
+docker run --net=host --rm --name producer kafka-producer
+```
+
+
 #### 7. Configurer la compression
 
 Configurez le type de compression (`snappy`, `gzip`, ou `lz4`).
+
+```bash
+vi src/main/resources/producer.properties
+
+docker build -t kafka-producer .
+
+docker run --net=host --rm --name producer kafka-producer
+```
 
 ### ✅ Validation
 - [ ] Code compile et s'exécute sans erreur

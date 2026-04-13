@@ -16,13 +16,14 @@
 #### 1. Démarrer l'environnement complet
 
 ```bash
-docker-compose up -d broker control-center postgres connect mongodb
+cd kafka-cluster-all-in-one
+docker compose up -d broker control-center postgres connect mongodb
 ```
 
 #### 2. Installer le connecteur JDBC
 
 ```bash
-docker-compose exec -u root connect confluent-hub install confluentinc/kafka-connect-jdbc:10.7.6
+docker compose exec -u root connect confluent-hub install confluentinc/kafka-connect-jdbc:10.7.6
 ```
 
 **Output attendu :**
@@ -62,7 +63,7 @@ Completed
 #### 3. Installer le connecteur MongoDB
 
 ```bash
-docker-compose exec -u root connect confluent-hub install mongodb/kafka-connect-mongodb:latest
+docker compose exec -u root connect confluent-hub install mongodb/kafka-connect-mongodb:latest
 ```
 
 **Output attendu :**
@@ -79,6 +80,9 @@ Component's license:
 Confluent Community License
 https://www.confluent.io/confluent-community-license
 I agree to the software license agreement (yN) y
+
+You are about to install 'kafka-connect-mongodb' from MongoDB, as published on Confluent Hub. 
+Do you want to continue? (yN) y
 
 Downloading component Kafka Connect MongoDB, provided by MongoDB, Inc. from Confluent Hub and installing into /usr/share/java/kafka
 Detected Worker's configs:
@@ -102,13 +106,13 @@ Completed
 #### 4. Redémarrer Connect
 
 ```bash
-docker-compose restart connect
+docker compose restart connect
 ```
 
 #### 5. Préparer PostgreSQL
 
 ```bash
-docker-compose exec postgres psql -U myuser -d lab
+docker compose exec postgres psql -U postgres -d lab
 ```
 
 **Créer la table**
@@ -133,8 +137,8 @@ Créer `jdbc-source-config.json` :
     "connector.class":"io.confluent.connect.jdbc.JdbcSourceConnector",
     "tasks.max":"1",
     "connection.url":"jdbc:postgresql://postgres:5432/lab",
-    "connection.user":"myuser",
-    "connection.password":"mypassword",
+    "connection.user":"postgres",
+    "connection.password":"postgres",
     "table.whitelist":"users",
     "mode":"incrementing",
     "incrementing.column.name":"id",
@@ -150,13 +154,13 @@ Créer `jdbc-source-config.json` :
 #### 7. Déployer JDBC Source
 
 ```bash
-curl -X POST -H "Content-Type: application/json" --data @jdbc-source-config.json http://connect:8083/connectors
+curl -X POST -H "Content-Type: application/json" --data @jdbc-source-config.json http://localhost:8083/connectors
 ```
 
 #### 8. Vérifier JDBC Source
 
 ```bash
-curl -X GET http://connect:8083/connectors/jdbc-source-connector/status
+curl -X GET http://localhost:8083/connectors/jdbc-source-connector/status
 ```
 
 #### 9. Configuration MongoDB Sink
@@ -170,7 +174,7 @@ Créer `mongo-sink-config.json` :
     "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
     "tasks.max": "1",
     "topics": "users",
-    "connection.uri": "mongodb://myuser:mypassword@mongodb:27017",
+    "connection.uri": "mongodb://mongodb:mongodb@mongodb:27017",
     "database": "lab",
     "collection": "users",
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
@@ -184,19 +188,19 @@ Créer `mongo-sink-config.json` :
 #### 10. Déployer MongoDB Sink
 
 ```bash
-curl -X POST -H "Content-Type: application/json" --data @mongo-sink-config.json http://connect:8083/connectors
+curl -X POST -H "Content-Type: application/json" --data @mongo-sink-config.json http://localhost:8083/connectors
 ```
 
 #### 11. Vérifier MongoDB Sink
 
 ```bash
-curl -X GET http://connect:8083/connectors/mongodb-sink-connector/status
+curl -X GET http://localhost:8083/connectors/mongodb-sink-connector/status
 ```
 
 #### 12. Insérer des données de test
 
 ```bash
-docker-compose exec postgres psql -U myuser -d lab
+docker compose exec postgres psql -U myuser -d lab
 ```
 
 ```sql
@@ -209,7 +213,7 @@ INSERT INTO users (name, email) VALUES
 #### 13. Vérifier dans MongoDB
 
 ```bash
-docker-compose exec mongodb /bin/bash
+docker compose exec mongodb /bin/bash
 ```
 
 ```bash
@@ -241,13 +245,13 @@ curl http://localhost:8083/connectors/mongodb-sink-connector/status
 **Voir les logs**
 
 ```bash
-docker-compose logs connect
+docker compose logs connect
 ```
 
 **Redémarrer Connect**
 
 ```bash
-docker-compose restart connect
+docker compose restart connect
 ```
 
 **Supprimer un connecteur**
@@ -259,5 +263,5 @@ curl -X DELETE http://localhost:8083/connectors/jdbc-source-connector
 #### 14. Arrêter le cluster
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```

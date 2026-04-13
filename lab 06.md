@@ -28,37 +28,13 @@ curl -X POST -H "Content-Type: application/vnd.schemaregistry.v1+json" \
 http://localhost:8081/subjects/user-value/versions
 ```
 
-#### 3. Configuration Maven
-
-**Ajouter le repository Maven**
-
-```xml
-<repositories>
-  <repository>
-    <id>confluent</id>
-    <url>https://packages.confluent.io/maven/</url>
-  </repository>
-</repositories>
-```
-
-**Ajouter les dépendances**
-
-```xml
-<!-- Avro dependencies -->
-<dependency>
-    <groupId>org.apache.avro</groupId>
-    <artifactId>avro</artifactId>
-    <version>1.11.3</version>
-</dependency>
-<!-- Schema Registry dependencies -->
-<dependency>
-   <groupId>io.confluent</groupId>
-   <artifactId>kafka-avro-serializer</artifactId>
-   <version>7.6.0</version>
-</dependency>
-```
-
 #### 4. Définir le schéma Avro
+
+aller sur le repertoire producer_schema:
+
+```bash
+cd KAFKA-LABS/producer_schema
+```
 
 Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
 
@@ -74,35 +50,12 @@ Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
 }
 ```
 
-**Ajouter le plugin Maven**
-
-```xml
-<build>
-  <plugins>
-      <plugin>
-          <groupId>org.apache.avro</groupId>
-          <artifactId>avro-maven-plugin</artifactId>
-          <version>1.11.3</version>
-          <executions>
-              <execution>
-                  <phase>generate-sources</phase>
-                  <goals>
-                      <goal>schema</goal>
-                  </goals>
-                  <configuration>
-                      <sourceDirectory>${project.basedir}/src/main/avro</sourceDirectory>
-                      <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
-                  </configuration>
-              </execution>
-          </executions>
-      </plugin>
-  </plugins>
-</build>
-```
-
 #### 5. Générer l'image Producer
 
 ```bash
+
+cd KAFKA-LABS/producer_schema
+
 docker build -t kafka-producer .
 
 docker run --net=host --rm --name producer kafka-producer
@@ -111,6 +64,8 @@ docker run --net=host --rm --name producer kafka-producer
 #### 6. Générer l'image Consumer
 
 ```bash
+cd KAFKA-LABS/consumer_schema
+
 docker build -t kafka-consumer .
 
 docker run --net=host --rm --name consumer kafka-consumer
@@ -148,7 +103,7 @@ User user = new User("John Doe", "2026-04-13" , 30);
 
 ```
 
-Reconstruir l'image de producer:
+Reconstruire l'image de producer:
 
 ```bash
 docker build -t kafka-producer .

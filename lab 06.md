@@ -7,7 +7,7 @@
 - Générer des classes Java depuis schémas Avro
 
 ### 📋 Prérequis
-- Java et Maven installés
+- Docker compose installé
 - Producer et Consumer des labs précédents
 - Connaissance de la sérialisation
 
@@ -16,7 +16,8 @@
 #### 1. Démarrer l'environnement avec Schema Registry
 
 ```bash
-docker-compose up -d broker control-center schema-registry
+cd KAFKA-LABS/kafka-cluster-all-in-one
+docker compose up -d broker control-center schema-registry
 ```
 
 #### 2. Enregistrer le schéma
@@ -47,7 +48,7 @@ http://localhost:8081/subjects/user-value/versions
 <dependency>
     <groupId>org.apache.avro</groupId>
     <artifactId>avro</artifactId>
-    <version>1.11.1</version>
+    <version>1.11.3</version>
 </dependency>
 <!-- Schema Registry dependencies -->
 <dependency>
@@ -65,7 +66,7 @@ Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
 {
   "type": "record",
   "name": "User",
-  "namespace": "com.example.avro",
+  "namespace": "org.example.avro",
   "fields": [
     {"name": "name", "type": "string"},
     {"name": "age", "type": "int"}
@@ -81,7 +82,7 @@ Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
       <plugin>
           <groupId>org.apache.avro</groupId>
           <artifactId>avro-maven-plugin</artifactId>
-          <version>1.11.1</version>
+          <version>1.11.3</version>
           <executions>
               <execution>
                   <phase>generate-sources</phase>
@@ -99,40 +100,20 @@ Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
 </build>
 ```
 
-#### 5. Générer les classes Java
+#### 5. Générer l'image Producer
 
 ```bash
-mvn clean compile
+docker build -t kafka-producer .
+
+docker run --net=host --rm --name producer kafka-producer
 ```
 
-#### 6. Configuration Producer avec Avro
+#### 6. Générer l'image Consumer
 
-```java
-Properties props = new Properties();
-props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, KafkaAvroSerializer.class.getName());
-props.put("schema.registry.url", "http://localhost:8081");
+```bash
+docker build -t kafka-consumer .
 
-KafkaProducer<String, User> producer = new KafkaProducer<>(props);
-
-User user = new User("John Doe", 30);
-
-ProducerRecord<String, User> record = new ProducerRecord<>("users", user.getName().toString(), user);
-```
-
-#### 7. Configuration Consumer avec Avro
-
-```java
-Properties props = new Properties();
-props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-props.put(ConsumerConfig.GROUP_ID_CONFIG, "user-consumer-group");
-props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
-props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, KafkaAvroDeserializer.class.getName());
-props.put("schema.registry.url", "http://localhost:8081");
-props.put(KafkaAvroDeserializerConfig.SPECIFIC_AVRO_READER_CONFIG, true);
-
-KafkaConsumer<String, User> consumer = new KafkaConsumer<>(props);
+docker run --net=host --rm --name consumer kafka-consumer
 ```
 
 ### ✅ Validation
@@ -141,6 +122,43 @@ KafkaConsumer<String, User> consumer = new KafkaConsumer<>(props);
 - [ ] Classes Java générées
 - [ ] Producer envoie des messages Avro
 - [ ] Consumer désérialise correctement
+
+#### 7. BONUS: modifier le schema:
+
+Modifier le fichier `producer_schema/src/main/avro/user.avsc` :
+
+```json
+{
+  "type": "record",
+  "name": "User",
+  "namespace": "org.example",
+  "fields": [
+    {"name": "name", "type": "string"},
+    {"name": "date", "type": ["null", "string"], "default": null},
+    {"name": "age", "type": "int"}
+  ]
+}
+```
+
+Modifier le fichier `producer_schema/src/main/java/org/exemple/ProducerApp.java` :
+
+```java
+
+User user = new User("John Doe", "2026-04-13" , 30);
+
+```
+
+Reconstruir l'image de producer:
+
+```bash
+docker build -t kafka-producer .
+
+docker run --net=host --rm --name producer kafka-producer
+```
+
+```bash
+docker run --net=host --rm --name consumer kafka-consumer
+```
 
 ### 🔧 En cas de problème
 
@@ -153,7 +171,7 @@ curl http://localhost:8081/subjects
 **Voir les logs**
 
 ```bash
-docker-compose logs schema-registry
+docker compose logs schema-registry
 ```
 
 **Vérifier la génération**
@@ -165,5 +183,5 @@ ls -la src/main/java/com/example/avro/
 #### 8. Arrêter le cluster
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```

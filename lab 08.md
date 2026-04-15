@@ -1,4 +1,4 @@
-# Lab 08 : Security - 60min
+# Lab 08 : Deployer un kafka SSL - 60min
 
 ### 🎯 Objectifs
 - Déployer et configurer Kafka Connect
@@ -9,255 +9,145 @@
 ### 📋 Prérequis
 - Docker Compose avec suffisamment de ressources
 - Compréhension des concepts ETL
-- Notions de PostgreSQL et MongoDB
+- Java 17 installé
 
 ### 🛠️ Instructions
 
 #### 1. Démarrer l'environnement complet
 
 ```bash
-docker-compose up -d broker control-center postgres connect mongodb
+sudo apt update
+sudo apt install openjdk-17-jdk -y
 ```
 
 #### 2. Installer le connecteur JDBC
 
 ```bash
-docker-compose exec -u root connect confluent-hub install confluentinc/kafka-connect-jdbc:10.7.6
+cd KAFKA-LABS/kafka-cluster-ssl/secrets
+./create-certs.sh
+```
+Ce que fait le script:
+
+Créer une autorité de certification (CA)
+Créer un certificat (utilisé par tous les brokers)
+Créer un certificat pour tout les services
+Créer le truststore
+Génére des credentiel
+
+```
+le script génére 9 fichiers principaux:
+  ├── ca.key
+  ├── ca.crt
+  ├── kafka.crt
+  ├── kafka.csr
+  ├── ca.srl
+  ├── kafka_keystore_creds
+  ├── kafka_truststore_creds
+  ├── kafka.truststore.jks → confiance (contient la CA)
+  └── kafka.keystore.jks → identité (clé + cert signé + CA)
 ```
 
-**Output attendu :**
 ```
-The component can be installed in any of the following Confluent Platform installations: 
-1. / (installed rpm/deb package)
-2. / (where this tool is installed)
-   Choose one of these to continue the installation (1-2): 1
-   Do you want to install this into /usr/share/confluent-hub-components? (yN) N
-
-Specify installation directory: /usr/share/java/kafka
-
-Component's license:
-Confluent Community License
-https://www.confluent.io/confluent-community-license
-I agree to the software license agreement (yN) y
-
-Downloading component Kafka Connect JDBC 10.7.6, provided by Confluent, Inc. from Confluent Hub and installing into /usr/share/java/kafka
-Detected Worker's configs:
-1. Standard: /etc/kafka/connect-distributed.properties
-2. Standard: /etc/kafka/connect-standalone.properties
-3. Standard: /etc/schema-registry/connect-avro-distributed.properties
-4. Standard: /etc/schema-registry/connect-avro-standalone.properties
-5. Used by Connect process with PID : /etc/kafka-connect/kafka-connect.properties
-   Do you want to update all detected configs? (yN) y
-
-Adding installation directory to plugin path in the following files:
-/etc/kafka/connect-distributed.properties
-/etc/kafka/connect-standalone.properties
-/etc/schema-registry/connect-avro-distributed.properties
-/etc/schema-registry/connect-avro-standalone.properties
-/etc/kafka-connect/kafka-connect.properties
-
-Completed
+Fichiers vraiment utiles:
+  ├── ca.crt
+  ├── kafka_keystore_creds
+  ├── kafka_truststore_creds
+  ├── kafka.truststore.jks
+  └── kafka.keystore.jks
 ```
 
-#### 3. Installer le connecteur MongoDB
+Le reste peut être supprimé si tu veux cleaner.
+
+
+#### 3. lancer le 
 
 ```bash
-docker-compose exec -u root connect confluent-hub install mongodb/kafka-connect-mongodb:latest
+docker compose up -d
 ```
 
-**Output attendu :**
-```
-The component can be installed in any of the following Confluent Platform installations: 
-1. / (installed rpm/deb package)
-2. / (where this tool is installed)
-   Choose one of these to continue the installation (1-2): 1
-   Do you want to install this into /usr/share/confluent-hub-components? (yN) N
-
-Specify installation directory: /usr/share/java/kafka
-
-Component's license:
-Confluent Community License
-https://www.confluent.io/confluent-community-license
-I agree to the software license agreement (yN) y
-
-Downloading component Kafka Connect MongoDB, provided by MongoDB, Inc. from Confluent Hub and installing into /usr/share/java/kafka
-Detected Worker's configs:
-1. Standard: /etc/kafka/connect-distributed.properties
-2. Standard: /etc/kafka/connect-standalone.properties
-3. Standard: /etc/schema-registry/connect-avro-distributed.properties
-4. Standard: /etc/schema-registry/connect-avro-standalone.properties
-5. Used by Connect process with PID : /etc/kafka-connect/kafka-connect.properties
-   Do you want to update all detected configs? (yN) y
-
-Adding installation directory to plugin path in the following files:
-/etc/kafka/connect-distributed.properties
-/etc/kafka/connect-standalone.properties
-/etc/schema-registry/connect-avro-distributed.properties
-/etc/schema-registry/connect-avro-standalone.properties
-/etc/kafka-connect/kafka-connect.properties
-
-Completed
-```
-
-#### 4. Redémarrer Connect
+#### 4. produire des messages via SSL
 
 ```bash
-docker-compose restart connect
+docker exec -it broker-1 kafka-console-producer   --bootstrap-server broker-1:9092,broker-2:9092,broker-3:9092  --topic test-topic   --command-config /etc/kafka/secrets/host.producer.ssl.config
 ```
 
-#### 5. Préparer PostgreSQL
+#### 5. consummer des messages via SSL
 
 ```bash
-docker-compose exec postgres psql -U myuser -d lab
+docker exec -it broker-1 kafka-console-consumer --bootstrap-server broker-1:9092,broker-2:9092,broker-3:9092   --topic test-topic   --command-config /etc/kafka/secrets/host.consumer.ssl.config --from-beginning
 ```
 
-**Créer la table**
-
-```sql
-CREATE TABLE users (
-  id SERIAL PRIMARY KEY,
-  name VARCHAR(100),
-  email VARCHAR(100),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-#### 6. Configuration JDBC Source
-
-Créer `jdbc-source-config.json` :
-
-```json
-{
-  "name":"jdbc-source-connector",
-  "config":{
-    "connector.class":"io.confluent.connect.jdbc.JdbcSourceConnector",
-    "tasks.max":"1",
-    "connection.url":"jdbc:postgresql://postgres:5432/lab",
-    "connection.user":"myuser",
-    "connection.password":"mypassword",
-    "table.whitelist":"users",
-    "mode":"incrementing",
-    "incrementing.column.name":"id",
-    "poll.interval.ms":"10000",
-    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "key.converter.schemas.enable": "false",
-    "value.converter.schemas.enable": "false"
-  }
-}
-```
-
-#### 7. Déployer JDBC Source
+#### 6. créer une topic:
 
 ```bash
-curl -X POST -H "Content-Type: application/json" --data @jdbc-source-config.json http://connect:8083/connectors
+docker exec -it broker-1 kafka-topics \
+  --bootstrap-server broker-1:9092,broker-2:9092,broker-3:9092 \
+  --create \
+  --topic user-events \
+  --partitions 3 \
+  --replication-factor 3 --command-config /etc/kafka/secrets/host.producer.ssl.config
 ```
 
-#### 8. Vérifier JDBC Source
+#### 7. produire les messages avec Schema 
 
 ```bash
-curl -X GET http://connect:8083/connectors/jdbc-source-connector/status
+cat message.json | \
+docker exec -i schema-registry kafka-avro-console-producer \
+  --bootstrap-server broker-1:9092,broker-2:9092,broker-3:9092 \
+  --topic user-events \
+  --command-config /etc/kafka/secrets/host.producer.ssl.config \
+  --reader-property schema.registry.url=http://schema-registry:8081 \
+  --reader-property value.schema='{
+    "type":"record",
+    "name":"User",
+    "fields":[                      
+      {"name":"id","type":"string"},
+      {"name":"name","type":"string"},
+      {"name":"age","type":"int"}
+    ]
+  }'
 ```
-
-#### 9. Configuration MongoDB Sink
-
-Créer `mongo-sink-config.json` :
-
-```json
-{
-  "name": "mongodb-sink-connector",
-  "config": {
-    "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
-    "tasks.max": "1",
-    "topics": "users",
-    "connection.uri": "mongodb://myuser:mypassword@mongodb:27017",
-    "database": "lab",
-    "collection": "users",
-    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "key.converter.schemas.enable": "false",
-    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "value.converter.schemas.enable": "false"
-  }
-}
-```
-
-#### 10. Déployer MongoDB Sink
+**Vérifier le schema :**
 
 ```bash
-curl -X POST -H "Content-Type: application/json" --data @mongo-sink-config.json http://connect:8083/connectors
+curl http://localhost:8081/subjects
 ```
 
-#### 11. Vérifier MongoDB Sink
+#### 9. Consumme les messages avec Schema 
 
 ```bash
-curl -X GET http://connect:8083/connectors/mongodb-sink-connector/status
-```
-
-#### 12. Insérer des données de test
-
-```bash
-docker-compose exec postgres psql -U myuser -d lab
-```
-
-```sql
-INSERT INTO users (name, email) VALUES
-('toto', 'toto@example.com'),
-('titi', 'titi@example.com'),
-('tata', 'tata@example.com');
-```
-
-#### 13. Vérifier dans MongoDB
-
-```bash
-docker-compose exec mongodb /bin/bash
-```
-
-```bash
-mongosh "mongodb://myuser:mypassword@mongodb"
-```
-
-```javascript
-use lab;
-db.users.find();
+docker exec -it schema-registry kafka-avro-console-consumer \
+  --bootstrap-server broker-1:9092,broker-2:9092,broker-3:9092 \
+  --topic user-events \
+  --command-config /etc/kafka/secrets/host.producer.ssl.config \
+  --from-beginning \
+  --property schema.registry.url=http://schema-registry:8081
 ```
 
 ### ✅ Validation
 - [ ] Tous les conteneurs démarrés
-- [ ] Connecteurs installés et configurés
-- [ ] Pipeline fonctionnel
-- [ ] Données synchronisées
-- [ ] Connecteurs visibles dans Control Center
+- [ ] les certificats sont crées
+- [ ] la production et la consummation fonctionne 
+- [ ] topics/schemas visibles dans Control Center
 
 ### 🔧 En cas de problème
 
 **Vérifier les connecteurs**
 
 ```bash
-curl http://localhost:8083/connectors
-curl http://localhost:8083/connectors/jdbc-source-connector/status
-curl http://localhost:8083/connectors/mongodb-sink-connector/status
+curl http://localhost:8081/subjects
 ```
 
 **Voir les logs**
 
 ```bash
-docker-compose logs connect
-```
+docker compose logs schema-registry
 
-**Redémarrer Connect**
-
-```bash
-docker-compose restart connect
-```
-
-**Supprimer un connecteur**
-
-```bash
-curl -X DELETE http://localhost:8083/connectors/jdbc-source-connector
+docker compose logs broker-1
 ```
 
 #### 14. Arrêter le cluster
 
 ```bash
-docker-compose down -v
+docker compose down -v
 ```

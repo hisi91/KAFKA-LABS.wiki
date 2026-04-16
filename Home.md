@@ -16,7 +16,7 @@ Afin de bien préparer votre envirenement de travail, veuillez suivre les instru
 
 
 ```bash
-# aller sur le home
+# aller sur le home de user coder
 cd 
 
 # telecharger les 2 fichiers

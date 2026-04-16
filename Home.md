@@ -14,7 +14,7 @@ Afin de bien préparer votre envirenement de travail, veuillez suivre les instru
 <img alt="Capture d’écran 2026-04-16 à 22 13 10" src="https://github.com/user-attachments/assets/0f149e50-a1c6-4214-a986-0183598aabc8" />
 
 
-3 - Une fois sur l'IDE, veuillrez lancer suivre les instructions suivante pour preparer votre envirenement de travail pour les prochaine lab:
+3 - Une fois sur l'IDE, veuillez suivre les instructions suivantes pour préparer votre envirenement de travail pour les prochaines lab:
 
 
 <img alt="Capture d’écran 2026-04-16 à 22 19 39" src="https://github.com/user-attachments/assets/c497417a-b292-4dfc-83d2-ac9e13015279" />

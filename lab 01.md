@@ -1,8 +1,21 @@
 # Lab 01 : Kafka ZOOKEEPER avec Docker - 45min
 
-## Nœud unique avec Zookeeper
+## 🎯 Objectifs
+Comprendre l'architecture traditionnelle de Kafka reposant sur Apache Zookeeper.
+Déployer un broker Kafka unique et un cluster à 3 nœuds via Docker.
+Apprendre à gérer les topics et les flux de données (Producer/Consumer) en ligne de commande.
+Maîtriser l'exposition des ports et la connectivité réseau entre conteneurs.
 
-### Utilisation du client Docker
+## 📋 Prérequis
+- Docker et Docker Compose installés.
+- Accès à un terminal (Bash/Zsh recommandé).
+- Compréhension de base des concepts de brokers et de gestionnaires de métadonnées.
+
+## 🛠️ Instructions
+
+### Single node avec Zookeeper
+
+#### Utilisation du client Docker
 
 1. **Installer Docker**
 
@@ -102,7 +115,7 @@
 
 ---
 
-## Utilisation de Docker Compose
+#### Utilisation de Docker Compose
 
 0. **Installer Compose v2**
 1. **Cloner le dépôt**
@@ -142,12 +155,18 @@
 
 ---
 
-## Cluster Kafka à 3 nœuds avec ZOOKEEPER
+### Cluster Kafka à 3 nœuds avec ZOOKEEPER
 
-### Utilisation de Docker Compose
+#### Utilisation de Docker Compose
 
 0. **Installer Compose v2**
 1. **Cloner le dépôt**
+
+   ```bash
+   wget https://github.com/hisi91/KAFKA-LABS/tree/main/kafka-cluster-zk
+   cd KAFKA-LABS/kafka-cluster-zk
+   ```
+        
 2. **Démarrer les services**
 
    ```bash
@@ -178,7 +197,7 @@
 
 ---
 
-## Nettoyage final des conteneurs :
+### Nettoyage final des conteneurs :
 
 ```bash
 docker container prune 

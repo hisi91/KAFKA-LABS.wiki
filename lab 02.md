@@ -1,8 +1,21 @@
 # Lab 02 : Kafka KRaft avec Docker - 45min
 
-## Single node avec KRAFT
+## 🎯 Objectifs
+- Découvrir le nouveau mode de fonctionnement KRaft (Kafka Raft) qui élimine la dépendance à Zookeeper.
+- Configurer un cluster Kafka moderne où les brokers gèrent eux-mêmes leur propre quorum de métadonnées.
+- Comparer les performances et la simplicité de déploiement entre Zookeeper et KRaft.
+- Valider la résilience du cluster via l'outil kafka-metadata-quorum.
 
-### Utilisation de Docker Compose
+## 📋 Prérequis
+- Docker Compose v2 installé.
+- Avoir terminé le Lab 01 (recommandé pour comprendre la différence).
+- Utilisation de l'image Docker `confluentinc/cp-kafka:8.2.0 ` ou supérieure.
+
+## 🛠️ Instructions
+
+### Single node avec KRAFT
+
+#### Utilisation de Docker Compose
 
 0. Prérequis : Installer Docker Compose v2.
 
@@ -74,9 +87,9 @@
 
 		docker compose down -v
 
-## Cluster Kafka à 3 nœuds (KRaft)
+### Cluster Kafka à 3 nœuds (KRaft)
 
-### Utilisation de Docker Compose
+#### Utilisation de Docker Compose
 
 0. Installer Compose v2
 
@@ -195,7 +208,7 @@
 		41
 		Processed a total of 42 messages
 	
-## nettoyage des containers:
+### nettoyage des containers:
 
 		docker container prune 
 		or

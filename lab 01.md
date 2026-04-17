@@ -1,10 +1,10 @@
 # Lab 01 : Kafka ZOOKEEPER avec Docker - 45min
 
 ## 🎯 Objectifs
-Comprendre l'architecture traditionnelle de Kafka reposant sur Apache Zookeeper.
-Déployer un broker Kafka unique et un cluster à 3 nœuds via Docker.
-Apprendre à gérer les topics et les flux de données (Producer/Consumer) en ligne de commande.
-Maîtriser l'exposition des ports et la connectivité réseau entre conteneurs.
+- Comprendre l'architecture traditionnelle de Kafka reposant sur Apache Zookeeper.
+- Déployer un broker Kafka unique et un cluster à 3 nœuds via Docker.
+- Apprendre à gérer les topics et les flux de données (Producer/Consumer) en ligne de commande.
+- Maîtriser l'exposition des ports et la connectivité réseau entre conteneurs.
 
 ## 📋 Prérequis
 - Docker et Docker Compose installés.

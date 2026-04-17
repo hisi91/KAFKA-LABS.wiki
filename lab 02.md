@@ -1,70 +1,69 @@
-# Lab 02 : Kafka KRAFT avec Docker - 45min
+# Lab 02 : Kafka KRaft avec Docker - 45min
 
-## Single node with KRAFT
+## Single node avec KRAFT
 
-### Using docker compose
+### Utilisation de Docker Compose
 
-0. Install compose v2
-1. Clone the repo
+0. Prérequis : Installer Docker Compose v2.
+
+1. Cloner le dépôt :
 
 		wget https://github.com/hisi91/KAFKA-LABS/tree/main/kafka-single-node-kraft
 		cd KAFKA-LABS/kafka-single-node-kraft
 		
-2. Start et run les services
+2. Démarrer les services :
 
 		docker compose up -d
 		
-	Make sure the services are up and running
+	Vérifiez que les services sont opérationnels :
 	
 		docker compose ps
 		
-	You should see
+	Vous devriez voir le service kafka avec le statut Up.
 	
 		           Name                        Command            State   Ports
 		-----------------------------------------------------------------------
 		kafka                  /etc/confluent/docker/run          Up
 		
-	Check the kafka logs to verify that broker is healthy
+	Vérifiez les logs pour confirmer que le broker est prêt :
 	
 		docker compose logs kafka | grep -i started
 		
-	You should see message like the following 
+	Le message attendu doit indiquer :
 		
 		kafka_1      | [2016-07-25 03:26:06,007] INFO [Kafka Server 1], started (kafka.server.KafkaServer)
 		
-3. Test that the broker is working fine
 
-	i. Create a topic
+3. Tester le bon fonctionnement du broker :
+
+	i. Créer un topic :
 
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 kafka-topics --create --topic foo --partitions 1 --replication-factor 1 --bootstrap-server localhost:9092 
-
-		
-	You should see 
 		
 		Created topic "foo".	
 	
-	ii. Verify that the topic is created successfully
+	ii. Vérifier la création du topic :
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 kafka-topics --describe --topic foo --bootstrap-server localhost:9092 
 		
-	You should see
+	Vous devriez voir 
 	
 		Topic:foo	PartitionCount:1	ReplicationFactor:1	Configs:
 			Topic: foo	Partition: 0	Leader: 1001	Replicas: 1001	Isr: 1001
 		
-	iii. Generate data
+	iii. Générer des données :
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 bash -c "seq 42 | kafka-console-producer --bootstrap-server localhost:9092 --topic foo --timeout 5000 && echo 'Produced 42 messages.'" 
 		
-	You should see 
+	Vous devriez voir 
 	
 		Produced 42 messages.
 	
-	iv. Read back the message using the Console consumer
+	iv. Relire les messages avec le consommateur console
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 kafka-console-consumer --bootstrap-server localhost:9092 --topic foo  --from-beginning --max-messages 42 --timeout-ms 5000
 		
-	You should see 
+	Vous devriez voir 
 	
 		1
 		....
@@ -75,25 +74,26 @@
 
 		docker compose down -v
 
-## 3 nodes Kafka cluster KRAFT
+## Cluster Kafka à 3 nœuds (KRaft)
 
-### Using docker compose 
+### Utilisation de Docker Compose
 
-0. Install compose v2
-1. Clone the repo
+0. Installer Compose v2
+
+1. Cloner le dépôt :
 
 		wget https://github.com/hisi91/KAFKA-LABS/blob/main/kafka-cluster-kraft
 		cd cp-docker-images/examples/kafka-cluster-KRAFT
 		
-2. Start the services
+2. Demarrer les services
 
 		docker compose up -d
 		
-	Make sure the services are up and running
+	Vérifiez que les serveurs ont démarré :
 	
 		docker compose ps
 		
-	You should see
+	Vous devriez voir 
 	
 	           Name                       Command            State   Ports
 		----------------------------------------------------------------------
@@ -101,31 +101,31 @@
 		kafka-2                  /etc/confluent/docker/run   Up
 		kafka-3                  /etc/confluent/docker/run   Up
 			
-	Check the logs to see the broker has booted up successfully
+	Vérifier les logs pour confirmer que les brokers ont démarré avec succès :
 
 		docker compose logs kafka-1
 		docker compose logs kafka-2
 		docker compose logs kafka-3
 	
-	or:
+	Ou via une boucle :
 
 	    for i in 1 2 3; do
 		   docker compose logs kafka-$i | grep started
 		done
 		
-	You should see start see bootup messages. For example, `docker compose logs kafka-3 | grep started` shows the following
+	Vous devriez voir apparaître les messages de démarrage. Par exemple, pour kafka-3 `docker compose logs kafka-3 | grep started`:
 	
 		
 			kafka-3  | [2026-04-11 11:46:53,502] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)
 			kafka-3  | [2026-04-11 11:46:53,502] INFO [KafkaRaftServer nodeId=3] Kafka Server started (kafka.server.KafkaRaftServer)
 
-	check the controller:
+	Vérifier le contrôleur :
 
 			docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
 				kafka-metadata-quorum --bootstrap-server localhost:9092 describe --status
 
 	
-	You should see the messages like the following on the broker acting as controller.
+	Vous devriez voir des messages similaires à ceux-ci sur le broker agissant comme contrôleur :
 	
 		ClusterId:              MkU3OEVBNTcwNTJENDM2Qk
 		LeaderId:               2
@@ -136,9 +136,9 @@
 		CurrentVoters:          [{"id": 1, "endpoints": ["CONTROLLER://kafka-1:9093"]}, {"id": 2, "endpoints": ["CONTROLLER://kafka-2:9093"]}, {"id": 3, "endpoints": ["CONTROLLER://kafka-3:9093"]}]
 		CurrentObservers:       []
 		
-3. Test that the broker is working fine
+3. Tester le bon fonctionnement du cluster :
 
-	i. Create a topic
+	i. Créer un topic
 		
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
 			kafka-topics --create --topic bar \
@@ -146,35 +146,35 @@
 			--replication-factor 3 \
 			--bootstrap-server localhost:9092
 		
-	You should see 
+	Vous devriez voir 
 		
 		Created topic "bar".	
 	
-	ii. Verify that the topic is created successfully
+	ii. Vérifier que le topic a été créé avec succès :
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
   			kafka-topics --describe --topic bar \
 		    --bootstrap-server localhost:9092
 
 		
-	You should see
+	Vous devriez voir 
 	
 		Topic:bar	PartitionCount:3	ReplicationFactor:3	Configs:
 		Topic: bar	Partition: 0	Leader: 1003	Replicas: 1003,1002,1001	Isr: 1003,1002,1001
 		Topic: bar	Partition: 1	Leader: 1001	Replicas: 1001,1003,1002	Isr: 1001,1003,1002
 		Topic: bar	Partition: 2	Leader: 1002	Replicas: 1002,1001,1003	Isr: 1002,1001,1003
 		
-	iii. Generate data
+	iii. Generer les données:
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 bash -c \
 			"seq 42 | kafka-console-producer --bootstrap-server localhost:9092 --topic bar \
 			&& echo 'Produced 42 messages.'"
 		
-	You should see 
+	Vous devriez voir 
 	
 		Produced 42 messages.
 	
-	iv. Read back the message using the Console consumer
+	iv. Relire les messages avec le consommateur console :
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
 			kafka-console-consumer --bootstrap-server localhost:9092 \
@@ -183,7 +183,7 @@
 			--max-messages 42 \
 			--timeout-ms 5000
 		
-	You should see 
+	Vous devriez voir 
 	
 		1
 		4

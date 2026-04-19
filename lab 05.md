@@ -39,10 +39,10 @@ http://@ip-vm:9090/
 
 #### 4. verifier l'accès aux JMX EXPORTER
 
-Sur le navigateur, vérifier l'accès à l'adresse suivante:
+Sur le terminal, vérifier l'accès au metrics JMX avec:
 
 ```bash
-http://@ip-vm:7071/
+curl http://@ip-vm:7071/
 ```
 
 #### 5. verifier l'accès a GRAFANA
@@ -115,9 +115,5 @@ docker-compose up -d
 #### 8. Arrêter le cluster
 
 ```bash
-docker stop producer
-docker stop consumer-1
-docker stop consumer-2
-docker stop consumer-3
 docker-compose down -v
 ```

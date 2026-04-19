@@ -16,7 +16,7 @@
 #### 1. Démarrer l'environnement complet
 
 ```bash
-cd kafka-cluster-all-in-one
+cd KAFKA-LABS/kafka-cluster-all-in-one
 docker compose up -d broker control-center postgres connect mongodb
 ```
 
@@ -200,7 +200,7 @@ curl -X GET http://localhost:8083/connectors/mongodb-sink-connector/status
 #### 12. Insérer des données de test
 
 ```bash
-docker compose exec postgres psql -U myuser -d lab
+docker compose exec postgres psql -U postgres -d lab
 ```
 
 ```sql
@@ -217,7 +217,7 @@ docker compose exec mongodb /bin/bash
 ```
 
 ```bash
-mongosh "mongodb://myuser:mypassword@mongodb"
+mongosh "mongodb://mongodb:mongodb@mongodb"
 ```
 
 ```javascript

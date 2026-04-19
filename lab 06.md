@@ -42,7 +42,7 @@ Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
 {
   "type": "record",
   "name": "User",
-  "namespace": "org.example.avro",
+  "namespace": "org.example",
   "fields": [
     {"name": "name", "type": "string"},
     {"name": "age", "type": "int"}

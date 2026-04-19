@@ -28,7 +28,7 @@ git clone https://github.com/hisi91/KAFKA-LABS.git
 #### 2. Démarrer le cluster Kafka
 
 ```bash
-cd KAFKA-LABS/kafk-cluster-all-in-one
+cd KAFKA-LABS/kafka-cluster-all-in-one
 docker compose up -d broker control-center
 ```
 

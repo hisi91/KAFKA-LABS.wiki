@@ -39,5 +39,5 @@ chmod +x 01_setup.sh
 **Vous pouvez maintenant se conneceter sur votre VM de travail:**
 
 ```bash
-sudo ssh -i /home/coder/formation/.ssh/id_rsa ubuntu@ADRESSE_IP
+sudo ssh -i /home/coder/formation/.ssh/id_rsa kafka@ADRESSE_IP
 ```

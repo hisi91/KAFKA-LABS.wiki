@@ -121,7 +121,7 @@
 1. **Cloner le dépôt**
 
    ```bash
-   wget https://github.com/hisi91/KAFKA-LABS/tree/main/kafka-single-node-zk
+   git clone https://github.com/hisi91/KAFKA-LABS.git
    cd KAFKA-LABS/kafka-single-node-zk
    ```
         
@@ -163,7 +163,7 @@
 1. **Cloner le dépôt**
 
    ```bash
-   wget https://github.com/hisi91/KAFKA-LABS/tree/main/kafka-cluster-zk
+   git clone https://github.com/hisi91/KAFKA-LABS.git
    cd KAFKA-LABS/kafka-cluster-zk
    ```
         

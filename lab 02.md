@@ -21,7 +21,7 @@
 
 1. Cloner le dépôt :
 
-		wget https://github.com/hisi91/KAFKA-LABS/tree/main/kafka-single-node-kraft
+		git clone https://github.com/hisi91/KAFKA-LABS.git
 		cd KAFKA-LABS/kafka-single-node-kraft
 		
 2. Démarrer les services :
@@ -95,7 +95,7 @@
 
 1. Cloner le dépôt :
 
-		wget https://github.com/hisi91/KAFKA-LABS/blob/main/kafka-cluster-kraft
+		git clone https://github.com/hisi91/KAFKA-LABS.git
 		cd cp-docker-images/examples/kafka-cluster-KRAFT
 		
 2. Demarrer les services

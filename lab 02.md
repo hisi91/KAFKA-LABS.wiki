@@ -96,7 +96,7 @@
 1. Cloner le dépôt :
 
 		git clone https://github.com/hisi91/KAFKA-LABS.git
-		cd cp-docker-images/examples/kafka-cluster-KRAFT
+		cd KAFKA-LABS/kafka-cluster-KRAFT
 		
 2. Demarrer les services
 
@@ -135,7 +135,7 @@
 	Vérifier le contrôleur :
 
 			docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
-				kafka-metadata-quorum --bootstrap-server localhost:9092 describe --status
+				kafka-metadata-quorum --bootstrap-server localhost:9092,localhost:9093,localhost:9094 describe --status
 
 	
 	Vous devriez voir des messages similaires à ceux-ci sur le broker agissant comme contrôleur :
@@ -157,7 +157,7 @@
 			kafka-topics --create --topic bar \
 			--partitions 3 \
 			--replication-factor 3 \
-			--bootstrap-server localhost:9092
+			--bootstrap-server localhost:9092,localhost:9093,localhost:9094
 		
 	Vous devriez voir 
 		
@@ -167,7 +167,7 @@
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
   			kafka-topics --describe --topic bar \
-		    --bootstrap-server localhost:9092
+		    --bootstrap-server localhost:9092,localhost:9093,localhost:9094
 
 		
 	Vous devriez voir 
@@ -180,7 +180,7 @@
 	iii. Generer les données:
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 bash -c \
-			"seq 42 | kafka-console-producer --bootstrap-server localhost:9092 --topic bar \
+			"seq 42 | kafka-console-producer --bootstrap-server localhost:9092,localhost:9093,localhost:9094 --topic bar \
 			&& echo 'Produced 42 messages.'"
 		
 	Vous devriez voir 
@@ -190,7 +190,7 @@
 	iv. Relire les messages avec le consommateur console :
 	
 		docker run --net=host --rm confluentinc/cp-kafka:8.2.0 \
-			kafka-console-consumer --bootstrap-server localhost:9092 \
+			kafka-console-consumer --bootstrap-server localhost:9092,localhost:9093,localhost:9094 \
 			--topic bar \
 			--from-beginning \
 			--max-messages 42 \
@@ -210,8 +210,6 @@
 	
 ### nettoyage des containers:
 
-		docker container prune 
-		or
-		docker system prune -a --volumes
+		docker compose down -v
 
 

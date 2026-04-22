@@ -33,7 +33,7 @@
    Vérifiez les journaux (logs) pour confirmer que le serveur a démarré avec succès :
 
    ```bash
-   docker logs zookeeper
+   docker logs zookeeper | grep -i binding
    ```
 
    Vous devriez voir ceci à la fin de la sortie des logs :
@@ -55,7 +55,7 @@
    Vérifiez les logs pour confirmer que le broker a démarré avec succès :
 
    ```bash
-   docker logs kafka
+   docker logs kafka | grep -i started
    ```
 
    Vous devriez voir ceci à la fin de la sortie :
@@ -151,6 +151,8 @@
         
 3. **Tester le bon fonctionnement du broker** (Mêmes étapes que précédemment, mais en utilisant le port Zookeeper par défaut `2181` et le port Kafka `9092` configurés dans le fichier compose).
 
+   **on fait attention aux ports utilisés**
+
    **Nettoyage :** `docker compose down -v`
 
 ---
@@ -175,9 +177,10 @@
     
    Vérifiez que l'ensemble ZK est prêt :
    ```bash
-   for i in 22181 32181 42181; do
-       docker run --net=host --rm confluentinc/cp-zookeeper:3.0.0 bash -c "echo stat | nc localhost $i | grep Mode"
-   done
+      for container in zookeeper-1 zookeeper-2 zookeeper-3; do
+         echo -n "$container => "
+         docker exec $container bash -c "curl -s http://localhost:8080/commands/srvr | python3 -c \"import sys,json; print(json.load(sys.stdin)['server_stats']['server_state'])\""
+      done
    ```
    Vous devriez voir un **leader** et deux **followers**.
 
@@ -191,16 +194,45 @@
    --replication-factor 3 \
    --bootstrap-server localhost:9092
    ```
-
+        
+   **Vous devriez voir :** `Created topic "bar".`
+    
    **ii. Vérifier la description du topic**
    Vous devriez voir les 3 répliques réparties sur les différents brokers (`Leader`, `Replicas`, `Isr`).
+    
+   ```bash
+   docker run --net=host --rm confluentinc/cp-kafka:7.6.0 kafka-topics --describe --topic bar --bootstrap-server localhost:9092
+   ```
+        
+   **Vous devriez voir :**
+
+         Topic: bar      TopicId: x_D1-cfdS7ywnEQkjboStg PartitionCount: 3       ReplicationFactor: 3    Configs: 
+               Topic: bar      Partition: 0    Leader: 3       Replicas: 3,2,1 Isr: 3,2,1
+               Topic: bar      Partition: 1    Leader: 1       Replicas: 1,3,2 Isr: 1,3,2
+               Topic: bar      Partition: 2    Leader: 2       Replicas: 2,1,3 Isr: 2,1,3
+        
+   **iii. Générer des données**
+    
+   ```bash
+   docker run --net=host --rm confluentinc/cp-kafka:7.6.0 bash -c "seq 42 | kafka-console-producer --broker-list localhost:9092 --topic bar && echo 'Produced 42 messages.'"
+   ```
+        
+   **Vous devriez voir :** `Produced 42 messages.`
+    
+   **iv. Relire les messages avec le consommateur console**
+    
+   ```bash
+   docker run --net=host --rm confluentinc/cp-kafka:7.6.0 kafka-console-consumer --bootstrap-server localhost:9092 --topic bar --from-beginning --max-messages 42
+   ```
+        
+   **Vous devriez voir :**
+   `1 ... 42`
+   `Processed a total of 42 messages`
 
 ---
 
 ### Nettoyage final des conteneurs :
 
 ```bash
-docker container prune 
-# ou
-docker system prune -a --volumes
+docker compose down -v
 ```

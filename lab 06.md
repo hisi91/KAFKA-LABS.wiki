@@ -129,12 +129,6 @@ curl http://localhost:8081/subjects
 docker compose logs schema-registry
 ```
 
-**Vérifier la génération**
-
-```bash
-ls -la src/main/java/com/example/avro/
-```
-
 #### 8. Arrêter le cluster
 
 ```bash

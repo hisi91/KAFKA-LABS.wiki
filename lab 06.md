@@ -1,136 +1,119 @@
-# Lab 06 : Schema Registry - 60min
+# Lab 06 : Monitoring - 45min
+
+## Single node with KRAFT
 
 ### 🎯 Objectifs
-- Comprendre la gestion des schémas
-- Utiliser Apache Avro pour la sérialisation
-- Transformer les producers/consumers
-- Générer des classes Java depuis schémas Avro
+- Configurer le monitoring Kafka
+- Lire les metrics JMX
+- Ajuster les paramètres de performance
+- Decouvrir le monitoring sur Prometheus et GRAFANA
 
 ### 📋 Prérequis
-- Docker compose installé
-- Producer et Consumer des labs précédents
-- Connaissance de la sérialisation
+- Docker compose fonctionne
+
 
 ### 🛠️ Instructions
 
-#### 1. Démarrer l'environnement avec Schema Registry
+#### 1. Clone le projet:
+
+clone le repo si c'est pas encore fait:
 
 ```bash
-cd KAFKA-LABS/kafka-cluster-all-in-one
-docker compose up -d broker control-center schema-registry
+git clone https://github.com/hisi91/KAFKA-LABS.git
 ```
 
-#### 2. Enregistrer le schéma
+#### 2. Démarrer le cluster Kafka
 
 ```bash
-curl -X POST -H "Content-Type: application/vnd.schemaregistry.v1+json" \
---data '{"schema": "{\"type\":\"record\",\"name\":\"User\",\"fields\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"age\",\"type\":\"int\"},{\"name\":\"email\",\"type\":[\"null\",\"string\"],\"default\":null}]}"}' \
-http://localhost:8081/subjects/user-value/versions
+cd KAFKA-LABS/kafka-cluster-metrics/
+docker compose up -d
 ```
 
-#### 4. Définir le schéma Avro
+#### 3. verifier l'accès a Prometheus
 
-aller sur le repertoire producer_schema:
+Sur le navigateur, vérifier l'accès à l'adresse suivante:
 
 ```bash
-cd KAFKA-LABS/producer_schema
+http://@ip-vm:9090/
 ```
 
-Créer le répertoire `src/main/avro` et le fichier `user.avsc` :
+#### 4. verifier l'accès aux JMX EXPORTER
 
-```json
-{
-  "type": "record",
-  "name": "User",
-  "namespace": "org.example",
-  "fields": [
-    {"name": "name", "type": "string"},
-    {"name": "age", "type": "int"}
-  ]
-}
-```
-
-#### 5. Générer l'image Producer
+Sur le terminal, vérifier l'accès au metrics JMX avec:
 
 ```bash
-
-cd KAFKA-LABS/producer_schema
-
-docker build -t kafka-producer .
-
-docker run --net=host --rm --name producer kafka-producer
+curl http://@ip-vm:7071/
 ```
 
-#### 6. Générer l'image Consumer
+#### 5. verifier l'accès a GRAFANA
+
+Sur le navigateur, vérifier l'accès à l'adresse suivante:
 
 ```bash
-cd KAFKA-LABS/consumer_schema
+http://@ip-vm:3000/
+```
+Login par défaut : admin / admin
 
-docker build -t kafka-consumer .
+Changer le mot de passe à "kafkalab" 
 
-docker run --net=host --rm --name consumer kafka-consumer
+
+#### 6. Configurer Grafana:
+
+Sur la page de Grafana aller sur:
+
+Menu gauche → Connections → Data sources → Add new data source → Cherche Prometheus dans la liste et clique dessus.
+
+Configurer l'URL:
+
+Grafana et Prometheus sont dans le même Docker Compose, utilise le nom du service. Si tu accèdes depuis l'hôte :
+
+```bash
+http://prometheus:9090
+```
+
+Cliquer sur "Save & test"
+
+#### 7. Import DASHBOARD:
+
+Sur la page de Grafana aller sur:
+
+Menu gauche → Dashboards → Nouveau → Import
+
+Coller le contenu JSON pour le dashboard:
+
+```bash
+https://github.com/hisi91/KAFKA-LABS/blob/main/kafka-cluster-metrics/vol/config/Confluent_Platform_8_2.json
 ```
 
 ### ✅ Validation
-- [ ] Schema Registry accessible sur le port 8081
-- [ ] Schéma User enregistré
-- [ ] Classes Java générées
-- [ ] Producer envoie des messages Avro
-- [ ] Consumer désérialise correctement
-
-#### 7. BONUS: modifier le schema:
-
-Modifier le fichier `producer_schema/src/main/avro/user.avsc` :
-
-```json
-{
-  "type": "record",
-  "name": "User",
-  "namespace": "org.example",
-  "fields": [
-    {"name": "name", "type": "string"},
-    {"name": "date", "type": ["null", "string"], "default": null},
-    {"name": "age", "type": "int"}
-  ]
-}
-```
-
-Modifier le fichier `producer_schema/src/main/java/org/exemple/ProducerApp.java` :
-
-```java
-
-User user = new User("John Doe", "2026-04-13" , 30);
-
-```
-
-Reconstruire l'image de producer:
-
-```bash
-docker build -t kafka-producer .
-
-docker run --net=host --rm --name producer kafka-producer
-```
-
-```bash
-docker run --net=host --rm --name consumer kafka-consumer
-```
+- [ ] Vérifier que les accès marchent bien
+- [ ] Métriques visibles dans prometheus
+- [ ] Métriques visibles dans GRAFANA
+- [ ] Métriques visibles dans JMX EXPORTER
 
 ### 🔧 En cas de problème
 
-**Vérifier Schema Registry**
+**Vérifier les conteneurs**
 
 ```bash
-curl http://localhost:8081/subjects
+docker compose ps
 ```
 
 **Voir les logs**
 
 ```bash
-docker compose logs schema-registry
+docker compose logs broker
+```
+
+**Redémarrer**
+
+```bash
+docker-compose down -v
+docker-compose up -d
 ```
 
 #### 8. Arrêter le cluster
 
 ```bash
-docker compose down -v
+docker-compose down -v
 ```
